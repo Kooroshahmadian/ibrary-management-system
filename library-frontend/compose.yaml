@@ -1,0 +1,13 @@
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_ADMIN_PHONES: ${VITE_ADMIN_PHONES:-}
+        VITE_FINE_UNIT: ${VITE_FINE_UNIT:-IRR}
+    environment:
+      BACKEND_URL: ${DOCKER_BACKEND_URL:-http://host.docker.internal:8080}
+    ports:
+      - "127.0.0.1:5173:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

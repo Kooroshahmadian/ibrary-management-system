@@ -1,0 +1,2 @@
+ALTER TABLE fines
+    ALTER COLUMN loan_id DROP NOT NULL;

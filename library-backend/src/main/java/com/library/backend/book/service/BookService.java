@@ -8,6 +8,7 @@ import com.library.backend.book.projection.BookSummary;
 import com.library.backend.book.repository.BookCopyRepository;
 import com.library.backend.book.repository.BookRepository;
 import com.library.backend.book.repository.CategoryRepository;
+import com.library.backend.circulation.service.loanService;
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,15 +28,18 @@ public class BookService {
     private final BookRepository bookRepository;
     private final CategoryRepository categoryRepository;
     private final BookCopyRepository BookCopyRepository;
+    private final loanService loans;
 
     public BookService(
             BookRepository bookRepository,
             CategoryRepository categoryRepository,
-            BookCopyRepository bookCopyRepository
+            BookCopyRepository bookCopyRepository,
+            loanService loans
     ) {
         this.bookRepository = bookRepository;
         this.categoryRepository = categoryRepository;
         this.BookCopyRepository = bookCopyRepository;
+        this.loans = loans;
     }
 
     public Page<BookSummary> getAllBooks(
@@ -130,7 +134,12 @@ public class BookService {
                 copies.add(new BookCopy(book));
             }
 
-            BookCopyRepository.saveAll(copies);
+            List<BookCopy> savedCopies = BookCopyRepository.saveAll(copies);
+            for (BookCopy copy : savedCopies) {
+                if (!loans.allocateReturnedBook(copy)) {
+                    break;
+                }
+            }
         }
 
         if (difference < 0) {

@@ -37,7 +37,8 @@ public class loanService {
             UserRepository userRepository,
             BookCopyRepository bookCopyRepository,
             EligibilityService eligibilityService,
-            RequestRepository requestRepository) {
+            RequestRepository requestRepository
+    ) {
 
         this.loanRepository = loanRepository;
         this.userRepository = userRepository;
@@ -64,9 +65,8 @@ public class loanService {
             return new BorrowResult(false, eligibility.message());
         }
 
-        User user = userRepository.findByPhoneNumber(phoneNumber)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User not found"));
+        User user = userRepository.findLockedByPhoneNumber(phoneNumber)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         if (loanRepository.countByUserIdAndReturnedAtIsNull(user.getId()) >= 3) {
             return new BorrowResult(false, "Maximum loan limit reached");
@@ -146,7 +146,7 @@ public class loanService {
         return loanRepository.findLoanHistory(user.getId());
     }
 
-    private boolean allocateReturnedBook(BookCopy bookCopy) {
+    public boolean allocateReturnedBook(BookCopy bookCopy) {
         Long bookId = bookCopy.getBookId();
 
         while (true) {
